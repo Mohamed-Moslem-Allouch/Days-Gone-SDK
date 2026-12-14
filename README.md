@@ -60,8 +60,6 @@ Days-Gone-SDK/
 │   ├── Game_Blueprints_parameters.hpp
 │   ├── Game_Blueprints_functions.cpp
 │   └── ...                             # 47 cleanly organized packages
-├── Raw_Dump/
-│   └── TheysGone-reflection.txt        # Full raw 11.5 MB engine reflection dump from memory
 └── Tools/
     └── generate_sdk.py                 # Python SDK generator script
 ```
