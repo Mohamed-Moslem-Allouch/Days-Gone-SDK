@@ -1,98 +1,109 @@
-# Days Gone Complete Unreal Engine C++ SDK & Reflection Dump (PC)
+<div align="center">
 
-[![Unreal Engine](https://img.shields.io/badge/Unreal%20Engine-4.11%20(Bend%20Fork)-blue.svg)](#)
-[![Classes](https://img.shields.io/badge/Classes-5%2C686-green.svg)](#)
-[![Structs](https://img.shields.io/badge/Structs-1%2C897-brightgreen.svg)](#)
-[![Functions](https://img.shields.io/badge/Functions-29%2C301-orange.svg)](#)
-[![Properties](https://img.shields.io/badge/Properties-55%2C157-yellow.svg)](#)
+# 🏍️ Days Gone (PC) — Complete Unreal Engine 4.11 C++ SDK & Reflection Dump
 
-A complete, byte-exact, production-ready **C++ Software Development Kit (SDK)** and live **Reflection Dump** for **Days Gone (PC)**.
+[![Latest Release](https://img.shields.io/github/v/release/Mohamed-Moslem-Allouch/Days-Gone-SDK?style=for-the-badge&color=brightgreen)](https://github.com/Mohamed-Moslem-Allouch/Days-Gone-SDK/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Mohamed-Moslem-Allouch/Days-Gone-SDK/total?style=for-the-badge&color=blue)](https://github.com/Mohamed-Moslem-Allouch/Days-Gone-SDK/releases)
+[![Unreal Engine](https://img.shields.io/badge/Unreal%20Engine-4.11%20(Bend%20Fork)-0E1128?style=for-the-badge&logo=unrealengine)](https://www.unrealengine.com/)
+[![Classes](https://img.shields.io/badge/Classes-5%2C686-10b981?style=for-the-badge)]()
+[![Structs](https://img.shields.io/badge/Structs-1%2C897-22c55e?style=for-the-badge)]()
+[![Functions](https://img.shields.io/badge/Functions-29%2C301-f97316?style=for-the-badge)]()
+[![Properties](https://img.shields.io/badge/Properties-55%2C157-eab308?style=for-the-badge)]()
 
-This SDK was reverse-engineered directly from the live runtime memory of Days Gone on PC (running on a custom fork of Unreal Engine 4.11).
+**Byte-exact, production-ready Unreal Engine 4.11 C++ SDK, `GObjects` / `GNames` offsets, and Dumper-7 style 4-tier reflection headers for *Days Gone* (PC) — built for ASI mods, native hooks, and reverse engineering.**
+
+<p>
+  <a href="https://github.com/Mohamed-Moslem-Allouch/Days-Gone-SDK/releases/latest"><strong>⬇ Download DaysGone_SDK.7z (v1.0.0)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#-key-engine-offsets--reversing-notes">Engine Offsets</a>
+  &nbsp;·&nbsp;
+  <a href="#-architecture--sdk-coverage">SDK Coverage</a>
+  &nbsp;·&nbsp;
+  <a href="#-quick-start-c-integration">C++ Integration</a>
+  &nbsp;·&nbsp;
+  <a href="#-repository-structure">Structure</a>
+</p>
+
+</div>
+
+> 💡 Want to see this SDK and Bend Engine research in action? Check out [**Theys Gone (Windows Enhanced Co-Op Edition)**](https://github.com/Mohamed-Moslem-Allouch/theys-gone) — our two-player co-op ASI mod for *Days Gone* (PC).
 
 ---
 
-## Features & Coverage
+## 📊 Architecture & SDK Coverage
 
-* **Complete Dumper-7 Architecture (4-Tier Package Format):**
-  * `_classes.hpp` - Class declarations, inheritance, variables, and byte-exact padding (`Pad_X[...]`).
-  * `_structs.hpp` - All `UScriptStruct` types (`FVector`, `FRotator`, `FHitResult`, etc.).
-  * `_parameters.hpp` - Dedicated function argument and return parameter structs for invoking `ProcessEvent`.
-  * `_functions.cpp` - Native callable wrappers that auto-pack arguments and call `ProcessEvent`.
-* **Clean & Consolidated:**
-  * Native packages are cleanly mapped: `BendGame`, `Engine`, `CoreUObject`, `UMG`, `AIModule`, `SlateCore`, etc.
-  * In-game Blueprint cooked assets are cleanly organized into `Game_Blueprints` rather than thousands of fragmented folders.
-* **100% Byte-Exact Memory Alignment:**
-  * All member offsets, field sizes, bitfield flags, and struct padding align with the running game's memory layout.
+Reverse-engineered directly from live runtime memory of **Days Gone (PC)** running on Bend Studio's proprietary fork of **Unreal Engine 4.11**:
+
+| Metric / Component | Value / Format |
+| :--- | :--- |
+| **Total Reflected Classes** | **5,686** (`BendGame`, `Engine`, `CoreUObject`, `UMG`, `AIModule`, `SlateCore`, `Game_Blueprints`, etc.) |
+| **Total Script Structs** | **1,897** (`FVector`, `FRotator`, `FHitResult`, gameplay structs) |
+| **Total Callable Functions** | **29,301** auto-wrapped `ProcessEvent` callers |
+| **Total Mapped Properties** | **55,157** with 100% byte-exact offsets, bitfield flags, and struct padding (`Pad_X[...]`) |
+| **Package Format** | Clean Dumper-7 style **4-Tier Architecture** across **47 packages** (`_classes.hpp`, `_structs.hpp`, `_parameters.hpp`, `_functions.cpp`) |
+| **Cooked Blueprints** | Consolidated cleanly into `Game_Blueprints_*` instead of thousands of fragmented folders |
 
 ---
 
-## Key Engine Offsets & Reversing Notes
+## 🔍 Key Engine Offsets & Reversing Notes
 
-Days Gone runs on a proprietary, modified fork of **Unreal Engine 4.11**:
+Days Gone uses a heavily customized **UE 4.11** fork with non-stock internal field offsets:
 
-| Engine Component | Address / RVA / Detail | Description |
+| Engine Component | RVA / Offset | Reverse Engineering Detail |
 | :--- | :--- | :--- |
-| **`GObjects` (FUObjectArray)** | `DaysGone.exe + 0x4C12290` | Root array managing all live engine objects. |
-| **`GNames` (Chunked Array)** | `DaysGone.exe + 0x4AA22F8` | Pointer in `.data` to chunked table of 172,320 names. |
-| **`UProperty::Offset_Internal`** | `+0x50` | Byte offset inside `UProperty` for field offset values. |
-| **`FNameEntry` String Offset** | `+0x12` | 16-bit field inserted before the name string (stock UE 4.10/4.11 is `0x10`). |
+| **`GObjects` (`FUObjectArray`)** | `DaysGone.exe + 0x4C12290` | Root array managing all live `UObject` instances. |
+| **`GNames` (Chunked Array)** | `DaysGone.exe + 0x4AA22F8` | Pointer in `.data` to the chunked table of `172,320` engine names. |
+| **`UProperty::Offset_Internal`** | `+0x50` | Byte offset inside `UProperty` storing member offsets. |
+| **`FNameEntry` String Offset** | `+0x12` | Custom 16-bit field inserted before the ANSI/wide string (stock UE 4.10/4.11 is `+0x10`). |
 
 ---
 
-## Repository Structure
+## 🚀 Quick Start (C++ Integration)
+
+1. Download [**`DaysGone_SDK.7z`**](https://github.com/Mohamed-Moslem-Allouch/Days-Gone-SDK/releases/latest) or clone this repository.
+2. Add the `SDK/` directory to your C++ project's include paths.
+3. Include the master header and call native gameplay methods or modify fields directly in an internal hook / ASI mod:
+
+```cpp
+#include "SDK/SDK.hpp"
+
+void ApplyPlayerAndBikeTweaks() {
+    // Access Deacon's live player pawn
+    if (SDK::BendPlayerPawn* Deacon = GetLocalDeacon()) {
+        Deacon->DodgeStaminaCost = 0.0f;         // Zero stamina cost on dodge roll
+        Deacon->VehicleManualAimHoldTime = 0.0f; // Instant manual bike aim
+        Deacon->NoOutlineWhenHiding = true;      // Stealth enhancement
+    }
+
+    // Access and repair Deacon's Drifter Bike via ProcessEvent wrappers
+    if (SDK::BendMotorcycle* Bike = GetLocalBike()) {
+        Bike->RepairVehicle();
+        Bike->SetFuel(100.0f);
+    }
+}
+```
+
+---
+
+## 📂 Repository Structure
 
 ```text
 Days-Gone-SDK/
 ├── SDK/
 │   ├── Basic.hpp                       # Core UE types (FName, FString, FText, TArray, UObject, UClass, UFunction)
 │   ├── SDK.hpp                         # Master include header
-│   ├── BendGame_classes.hpp            # Main Days Gone classes (Deacon, Motorcycle, Weapons, Missions)
-│   ├── BendGame_structs.hpp            # BendGame script structs
-│   ├── BendGame_parameters.hpp         # Function parameter structs for BendGame
-│   ├── BendGame_functions.cpp          # Function caller implementations
-│   ├── Engine_classes.hpp              # Core Unreal Engine classes (AActor, APawn, ACharacter, etc.)
-│   ├── Engine_structs.hpp
-│   ├── Engine_parameters.hpp
-│   ├── Engine_functions.cpp
-│   ├── Game_Blueprints_classes.hpp     # All gameplay blueprint classes, animations, and widgets
-│   ├── Game_Blueprints_structs.hpp
-│   ├── Game_Blueprints_parameters.hpp
-│   ├── Game_Blueprints_functions.cpp
-│   └── ...                             # 47 cleanly organized packages
+│   ├── BendGame_{classes,structs,parameters}.hpp & _functions.cpp  # Deacon, Motorcycle, Weapons, Missions
+│   ├── Engine_{classes,structs,parameters}.hpp & _functions.cpp    # AActor, APawn, ACharacter, World
+│   ├── Game_Blueprints_{classes,structs,parameters}.hpp & _functions.cpp
+│   └── ...                             # 47 cleanly organized UE4 packages
 └── Tools/
-    └── generate_sdk.py                 # Python SDK generator script
+    └── generate_sdk.py                 # Python SDK code generator
 ```
 
 ---
 
-## How to Use in Your C++ Project
+## 👤 Author & Disclaimer
 
-1. Add the `SDK/` folder to your C++ project's include path.
-2. Include the master header:
-   ```cpp
-   #include "SDK/SDK.hpp"
-   ```
-3. Example usage in an internal hook or ASI mod:
-   ```cpp
-   // Access Deacon's player pawn directly
-   SDK::BendPlayerPawn* Deacon = GetLocalDeacon();
-   if (Deacon) {
-       Deacon->DodgeStaminaCost = 0.0f;             // Zero stamina cost on roll
-       Deacon->VehicleManualAimHoldTime = 0.0f;     // Instant manual bike aim
-       Deacon->NoOutlineWhenHiding = true;          // Stealth enhancement
-   }
+- **Developed & Maintained by:** [**Mohamed Moslem Allouch**](https://github.com/Mohamed-Moslem-Allouch)
 
-   // Access and repair the player's motorcycle
-   SDK::BendMotorcycle* Bike = GetLocalBike();
-   if (Bike) {
-       Bike->RepairVehicle();
-       Bike->SetFuel(100.0f);
-   }
-   ```
-
----
-
-## Author
-
-Developed and maintained by **Mohamed Moslem Allouch**.
+*This SDK is intended for educational reverse engineering, single-player modding, and technical research. Days Gone is © Sony Interactive Entertainment LLC and Bend Studio.*
